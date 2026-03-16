@@ -1,12 +1,39 @@
 
-# nanoGPT
+# nanoGPT-AR
 
 ![nanoGPT](assets/nanogpt.jpg)
 
+> **Fork of [karpathy/nanoGPT](https://github.com/karpathy/nanoGPT)** with optional **[Attention Residuals (AttnRes)](https://github.com/MoonshotAI/Attention-Residuals)** integrated.
 
 ---
 
-**Update Nov 2025** nanoGPT has a new and improved cousin called [nanochat](https://github.com/karpathy/nanochat). It is very likely you meant to use/find nanochat instead. nanoGPT (this repo) is now very old and deprecated but I will leave it up for posterity.
+## What's new: Attention Residuals
+
+This fork adds **Block Attention Residuals** as a drop-in replacement for standard residual connections. AttnRes replaces the fixed-weight residual `x = x + sublayer(x)` with a learned, input-dependent attention mechanism over depth — each layer selectively attends to prior block representations via a softmax-weighted combination.
+
+**Key properties:**
+- **Zero overhead when disabled** — `attn_res=False` (default) runs the exact original nanoGPT code path
+- **~0.5% parameter overhead** — only adds a pseudo-query projection `nn.Linear(D, 1)` + `RMSNorm` per sub-layer
+- **Two new config flags**: `attn_res` (bool) and `attn_res_block_size` (int, default 4)
+
+**Quick start with AttnRes:**
+
+```bash
+# Prepare data
+python data/shakespeare_char/prepare.py
+
+# Train with Attention Residuals enabled
+python train.py config/train_shakespeare_char_attnres.py
+
+# Or enable on any existing config via command line
+python train.py config/train_shakespeare_char.py --attn_res=True --attn_res_block_size=4
+```
+
+**Reference:** [MoonshotAI/Attention-Residuals](https://github.com/MoonshotAI/Attention-Residuals)
+
+---
+
+**Note:** The original nanoGPT has a new and improved cousin called [nanochat](https://github.com/karpathy/nanochat).
 
 ---
 
